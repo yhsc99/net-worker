@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "crc16_ccitt_false",
+  "name": "CRC16_CCITT_FALSE",
+  "description": "CRC-16/CCITT-FALSE，查表法实现，结果 2 字节；单帧 1 KiB 的耗时见阶段 D 报告。",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "entry": "main.lua",
+  "function": "process",
+  "kind": "checksum",
+  "width": 2,
+  "timeoutMs": 50,
+  "memoryLimitBytes": 16777216,
+  "maxOutputBytes": 64,
+  "allowedLibs": ["string", "table", "math", "utf8"],
+  "params": [
+    {
+      "name": "endian",
+      "type": "string",
+      "source": "system",
+      "required": false,
+      "secret": false
+    }
+  ],
+  "scriptSha256": "b13385eb369cea24c4a193686063a476fee607d77e8f19f4127086852df46556",
+  "deterministic": true,
+  "author": "net-worker"
+}

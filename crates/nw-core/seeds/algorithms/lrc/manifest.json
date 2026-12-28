@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "lrc",
+  "name": "LRC",
+  "description": "逐字节和取反加一后取低 8 位，结果 1 字节。",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "entry": "main.lua",
+  "function": "process",
+  "kind": "checksum",
+  "width": 1,
+  "timeoutMs": 50,
+  "memoryLimitBytes": 16777216,
+  "maxOutputBytes": 64,
+  "allowedLibs": ["string", "table", "math", "utf8"],
+  "params": [],
+  "scriptSha256": "83f84722eadfa9d32a556d8519930591b24e7e076951af0fc8217531436338fa",
+  "deterministic": true,
+  "author": "net-worker"
+}

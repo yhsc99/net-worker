@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "xor",
+  "name": "XOR",
+  "description": "逐字节异或，结果 1 字节。",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "entry": "main.lua",
+  "function": "process",
+  "kind": "checksum",
+  "width": 1,
+  "timeoutMs": 50,
+  "memoryLimitBytes": 16777216,
+  "maxOutputBytes": 64,
+  "allowedLibs": ["string", "table", "math", "utf8"],
+  "params": [],
+  "scriptSha256": "11b7e18b26cc301923dc449b24ca84cc945092f18c1c5c60bb71b4c4531b1e37",
+  "deterministic": true,
+  "author": "net-worker"
+}

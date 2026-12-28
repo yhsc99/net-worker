@@ -1,0 +1,21 @@
+[package]
+name = "nw-core"
+version.workspace = true
+edition.workspace = true
+description = "net-worker 核心逻辑：传输、连接、消息、分帧、协议包、事件与存储"
+
+[lib]
+name = "nw_core"
+path = "src/lib.rs"
+
+[dependencies]
+async-trait = "0.1"
+chrono = "0.4"
+mlua = { version = "=0.12.2", features = ["lua54", "vendored"] }
+regex = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+tokio = { version = "1", features = ["rt", "rt-multi-thread", "macros", "net", "sync", "time", "io-util"] }
+tracing = "0.1"
+uuid = { version = "1", features = ["v4"] }

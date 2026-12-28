@@ -1,0 +1,190 @@
+{
+  "schemaVersion": "1.0",
+  "kind": "net-worker-protocol-pack",
+  "id": "demo-fictional",
+  "name": "示例协议包（虚构）",
+  "version": "1.0.0",
+  "protocol": "DEMO",
+  "description": "仅用于演示与自检，帧头、命令码、状态、序列号与校验值均为虚构，不可用于真实设备",
+  "guide": "demo-fictional.md",
+  "connection": {
+    "protocol": "tcp_client",
+    "params": {
+      "host": "127.0.0.1",
+      "port": 9000
+    },
+    "defaultSendMode": "HEX"
+  },
+  "framing": {
+    "kind": "LENGTH_PREFIX",
+    "params": {
+      "lengthOffset": 2,
+      "lengthBytes": 2,
+      "lengthEndian": "BE",
+      "lengthIncludesHeader": true,
+      "lengthIncludesLengthField": true,
+      "lengthAdjust": 0,
+      "maxFrameBytes": 1048576
+    }
+  },
+  "command": {
+    "offset": 4,
+    "length": 2,
+    "endian": "BE",
+    "kind": "U16"
+  },
+  "commands": [
+    {
+      "code": "102",
+      "nameZh": "心跳上报",
+      "nameEn": "Heartbeat",
+      "direction": "RX"
+    }
+  ],
+  "layouts": [
+    {
+      "id": "heartbeat",
+      "name": "心跳",
+      "matcher": {
+        "direction": "RX",
+        "commandCode": "102"
+      },
+      "fields": [
+        {
+          "name": "header",
+          "nameZh": "帧头",
+          "kind": "HEX",
+          "offset": 0,
+          "length": 2
+        },
+        {
+          "name": "bodyLength",
+          "nameZh": "报文长度",
+          "kind": "U16BE",
+          "offset": 2,
+          "length": 2
+        },
+        {
+          "name": "commandCode",
+          "nameZh": "命令码",
+          "kind": "U16BE",
+          "offset": 4,
+          "length": 2
+        },
+        {
+          "name": "flags",
+          "nameZh": "状态位",
+          "kind": "BITFIELD",
+          "offset": 6,
+          "length": 1,
+          "bitfields": [
+            {
+              "name": "online",
+              "nameZh": "在线状态",
+              "bitOffset": 0,
+              "bitLength": 1,
+              "enumMap": {
+                "0": "离线",
+                "1": "在线"
+              }
+            },
+            {
+              "name": "mode",
+              "nameZh": "工作模式",
+              "bitOffset": 1,
+              "bitLength": 3,
+              "enumMap": {
+                "0": "空闲",
+                "1": "采集",
+                "2": "告警"
+              }
+            },
+            {
+              "name": "reserved",
+              "nameZh": "保留位",
+              "bitOffset": 4,
+              "bitLength": 4
+            }
+          ]
+        },
+        {
+          "name": "seq",
+          "nameZh": "序列号",
+          "kind": "U16BE",
+          "offset": 7,
+          "length": 2
+        },
+        {
+          "name": "checksum",
+          "nameZh": "校验和",
+          "kind": "U8",
+          "offset": 9,
+          "length": 1
+        }
+      ]
+    }
+  ],
+  "templates": [
+    {
+      "id": "heartbeat.tx",
+      "name": "心跳上报",
+      "layoutId": "heartbeat",
+      "values": {
+        "header": "A55A",
+        "bodyLength": 10,
+        "commandCode": 102,
+        "flags": {
+          "online": 1,
+          "mode": 1,
+          "reserved": 0
+        },
+        "seq": "${var:seq}",
+        "checksum": "${checksum:tailSum}"
+      }
+    }
+  ],
+  "variables": [
+    {
+      "name": "seq",
+      "kind": "AUTO_SEQ",
+      "initial": 1,
+      "wrap": 65535
+    }
+  ],
+  "checksums": [
+    {
+      "name": "tailSum",
+      "algorithm": "SUM8",
+      "rangeFrom": 0,
+      "rangeTo": -2,
+      "writeOffset": -1,
+      "writeBytes": 1,
+      "endian": "NONE"
+    }
+  ],
+  "rules": [
+    {
+      "id": "heartbeat-reply",
+      "name": "心跳自动应答（虚构）",
+      "enabled": true,
+      "priority": 10,
+      "stopOnMatch": false,
+      "matcher": {
+        "leaf": {
+          "type": "PREFIX_HEX",
+          "value": "a55a"
+        }
+      },
+      "reply": {
+        "mode": "HEX",
+        "templateId": "heartbeat.tx",
+        "target": "SOURCE",
+        "delayMs": 0
+      }
+    }
+  ],
+  "metadata": {
+    "fictional": true,
+    "sampleGuide": "本协议包为虚构示例：2 字节帧头 A55A、长度前缀、命令码 102、状态位、序列号与 SUM8 校验值均用于演示，不对应任何真实设备。"
+  }
+}

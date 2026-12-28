@@ -1,0 +1,7 @@
+[workspace]
+resolver = "2"
+members = ["crates/nw-core", "crates/nw-mcp", "src-tauri"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"

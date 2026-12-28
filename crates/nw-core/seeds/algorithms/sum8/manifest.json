@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "sum8",
+  "name": "SUM8",
+  "description": "逐字节求和取低 8 位，结果 1 字节。",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "entry": "main.lua",
+  "function": "process",
+  "kind": "checksum",
+  "width": 1,
+  "timeoutMs": 50,
+  "memoryLimitBytes": 16777216,
+  "maxOutputBytes": 64,
+  "allowedLibs": ["string", "table", "math", "utf8"],
+  "params": [],
+  "scriptSha256": "31240cbf50fa5585497da84ef47e5f28ce225509d33a3dc367abfaf0c28be6e4",
+  "deterministic": true,
+  "author": "net-worker"
+}

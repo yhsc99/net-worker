@@ -1,0 +1,51 @@
+/* 浅色主题变量：应用自定义变量（--nw-*）与 Element Plus 主题变量（--el-*）在此统一。 */
+
+:root {
+  color-scheme: light;
+
+  --nw-bg-app: #f5f7fa;
+  --nw-bg-surface: #ffffff;
+  --nw-border: #dcdfe6;
+  --nw-text-primary: #1f2329;
+  --nw-text-secondary: #5c6672;
+  --nw-text-disabled: #a8b0ba;
+
+  --nw-color-primary: #2563eb;
+  --nw-color-success: #16a34a;
+  --nw-color-warning: #d97706;
+  --nw-color-danger: #dc2626;
+
+  --el-color-primary: #2563eb;
+  --el-color-primary-light-3: #5b8def;
+  --el-color-primary-light-5: #8fb0f4;
+  --el-color-primary-light-7: #c3d5f9;
+  --el-color-primary-light-8: #dbe6fc;
+  --el-color-primary-light-9: #eff5fe;
+  --el-color-primary-dark-2: #1d4ed8;
+  --el-bg-color: #ffffff;
+  --el-bg-color-page: #f5f7fa;
+  --el-text-color-primary: #1f2329;
+  --el-text-color-regular: #5c6672;
+  --el-border-color: #dcdfe6;
+  --el-border-radius-base: 6px;
+  --el-font-family: "Microsoft YaHei", "Segoe UI", system-ui, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+}
+
+body {
+  background: var(--nw-bg-app);
+  color: var(--nw-text-primary);
+  font-family: var(--el-font-family);
+  font-size: 14px;
+  line-height: 1.5;
+}

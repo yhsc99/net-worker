@@ -1,0 +1,122 @@
+name: Release Windows ZIP
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: ui/package-lock.json
+
+      - name: Install Rust stable
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Rust build
+        uses: swatinem/rust-cache@v2
+        with:
+          workspaces: "./src-tauri -> target"
+
+      - name: Verify tag matches project version
+        shell: pwsh
+        run: |
+          $tag = "${{ github.ref_name }}"
+          $cargoVersion = (Select-String -LiteralPath Cargo.toml -Pattern '^version\s*=\s*"([^"]+)"' |
+            Select-Object -First 1).Matches.Groups[1].Value
+          $tauriVersion = (Get-Content -LiteralPath src-tauri/tauri.conf.json -Raw | ConvertFrom-Json).version
+          $uiVersion = (Get-Content -LiteralPath ui/package.json -Raw | ConvertFrom-Json).version
+          if ($cargoVersion -ne $tauriVersion -or $cargoVersion -ne $uiVersion) {
+            throw "项目版本不一致：Cargo=$cargoVersion Tauri=$tauriVersion UI=$uiVersion"
+          }
+          if ($tag -ne "v$cargoVersion") {
+            throw "标签 $tag 与项目版本 v$cargoVersion 不一致"
+          }
+
+      - name: Install UI dependencies
+        run: npm --prefix ui ci
+
+      - name: Build UI
+        run: npm --prefix ui run build
+
+      - name: Build Windows release
+        run: cargo build --release -p net-worker --features custom-protocol
+
+      - name: Package clean portable ZIP
+        shell: pwsh
+        run: |
+          $version = "${{ github.ref_name }}".TrimStart("v")
+          $stage = Join-Path $env:RUNNER_TEMP "net-worker-windows-x64"
+          $assets = Join-Path $env:GITHUB_WORKSPACE "release-assets"
+          New-Item -ItemType Directory -Path $stage -Force | Out-Null
+          New-Item -ItemType Directory -Path $assets -Force | Out-Null
+
+          $exe = "target\release\net-worker.exe"
+          if (-not (Test-Path -LiteralPath $exe -PathType Leaf)) {
+            throw "缺少构建产物：$exe"
+          }
+          Copy-Item -LiteralPath $exe -Destination $stage -Force
+
+          $loader = "target\release\WebView2Loader.dll"
+          if (-not (Test-Path -LiteralPath $loader -PathType Leaf)) {
+            $generatedLoader = Get-ChildItem `
+              -Path "target\release\build\webview2-com-sys\*\out\x64\WebView2Loader.dll" `
+              -File | Sort-Object LastWriteTimeUtc -Descending | Select-Object -First 1
+            if (-not $generatedLoader) {
+              throw "缺少构建产物：WebView2Loader.dll"
+            }
+            $loader = $generatedLoader.FullName
+          }
+          Copy-Item -LiteralPath $loader -Destination $stage -Force
+
+          $expected = @("WebView2Loader.dll", "net-worker.exe") | Sort-Object
+          $actual = @(Get-ChildItem -LiteralPath $stage -File | ForEach-Object Name | Sort-Object)
+          if (@(Compare-Object $expected $actual -SyncWindow 0).Count -ne 0) {
+            throw "纯净包文件集合异常：$($actual -join ",")"
+          }
+
+          $zip = Join-Path $assets "net-worker-v$version-windows-x64-portable.zip"
+          Compress-Archive -LiteralPath (Get-ChildItem -LiteralPath $stage -File).FullName `
+            -DestinationPath $zip -CompressionLevel Optimal -Force
+
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          $archive = [System.IO.Compression.ZipFile]::OpenRead($zip)
+          try {
+            $entries = @($archive.Entries | ForEach-Object FullName | Sort-Object)
+            if (@(Compare-Object $expected $entries -SyncWindow 0).Count -ne 0) {
+              throw "ZIP 内容与纯净包白名单不一致：$($entries -join ",")"
+            }
+          } finally {
+            $archive.Dispose()
+          }
+
+          $hash = (Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  net-worker-v$version-windows-x64-portable.zip" |
+            Set-Content -LiteralPath "$zip.sha256" -Encoding ascii
+
+      - name: Publish GitHub Release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $tag = "${{ github.ref_name }}"
+          $zip = "release-assets/net-worker-v$($tag.TrimStart('v'))-windows-x64-portable.zip"
+          $checksum = "$zip.sha256"
+          gh release view $tag --repo $env:GITHUB_REPOSITORY *> $null
+          if ($LASTEXITCODE -eq 0) {
+            gh release upload $tag $zip $checksum --repo $env:GITHUB_REPOSITORY --clobber
+          } else {
+            gh release create $tag $zip $checksum --repo $env:GITHUB_REPOSITORY `
+              --title "net-worker $tag" --generate-notes --latest
+          }

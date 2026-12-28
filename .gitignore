@@ -1,0 +1,33 @@
+# Rust 构建产物
+target/
+
+# 前端依赖与构建产物
+node_modules/
+dist/
+
+# 运行时数据
+data/
+
+# Tauri 生成物
+src-tauri/gen/
+
+# 发布交付目录
+release/
+
+# 仅允许内置虚构示例；真实/客户协议包与说明不得入库
+/packs/*
+!/packs/demo-fictional.md
+!/packs/demo-fictional.nwpkg.json
+*.nwpkg.json
+!packs/demo-fictional.nwpkg.json
+*.napkg.json
+
+# 本地开发环境与过程资料
+.idea/
+.codex/
+.handoff/
+plans/
+DESIGN*.md
+REQUIREMENTS.md
+plan.md
+WORKSPACE_CONTEXT.md

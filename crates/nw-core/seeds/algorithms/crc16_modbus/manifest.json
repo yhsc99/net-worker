@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "crc16_modbus",
+  "name": "CRC16_MODBUS",
+  "description": "CRC-16/MODBUS，查表法实现，结果 2 字节；单帧 1 KiB 的耗时见阶段 D 报告。",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "entry": "main.lua",
+  "function": "process",
+  "kind": "checksum",
+  "width": 2,
+  "timeoutMs": 50,
+  "memoryLimitBytes": 16777216,
+  "maxOutputBytes": 64,
+  "allowedLibs": ["string", "table", "math", "utf8"],
+  "params": [
+    {
+      "name": "endian",
+      "type": "string",
+      "source": "system",
+      "required": false,
+      "secret": false
+    }
+  ],
+  "scriptSha256": "bcfe1eb89f5622bc9226fd40c70d050004c87f9d8f3cdb0d5070379838e16b97",
+  "deterministic": true,
+  "author": "net-worker"
+}
